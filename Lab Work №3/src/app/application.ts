@@ -43,6 +43,20 @@ export class DrawCoordinator {
       )
       const { category, bracket } = snapshot
 
+      if (
+        category.publishedBracketId === bracket.id &&
+        bracket.publishedAt &&
+        bracket.publishedBy
+      ) {
+        return {
+          categoryId: category.id,
+          bracketId: bracket.id,
+          version: category.version,
+          publishedAt: bracket.publishedAt,
+          publishedBy: bracket.publishedBy,
+        }
+      }
+
       this.policy.check(snapshot, command.expectedVersion)
 
       const at = new Date().toISOString()
