@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: proboi_lab3
+      POSTGRES_USER: proboi
+      POSTGRES_PASSWORD: local-lab3-password
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - lab3_db:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U proboi -d proboi_lab3"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgres://proboi:local-lab3-password@db:5432/proboi_lab3
+      DEMO_PUBLISHER_TOKEN: lab3-local-publisher-token
+      DEMO_VIEWER_TOKEN: lab3-local-viewer-token
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  lab3_db:
